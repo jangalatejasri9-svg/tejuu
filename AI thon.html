@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Wellness & Mental Health Platform</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        header {
+            background-color: #4CAF50;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .section {
+            background-color: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #4CAF50;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 10px;
+        }
+        input, select, button {
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #suggestions {
+            margin-top: 20px;
+        }
+        .suggestion {
+            background-color: #e7f3e7;
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 5px solid #4CAF50;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            .section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Student Wellness & Mental Health Monitoring Platform</h1>
+        <p>AI-Driven Support for Your Mental Well-Being</p>
+    </header>
+    <div class="container">
+        <section class="section">
+            <h2>Daily Mood Check-In</h2>
+            <form id="moodForm">
+                <label for="mood">How are you feeling today?</label>
+                <select id="mood" required>
+                    <option value="">Select your mood</option>
+                    <option value="excellent">Excellent</option>
+                    <option value="good">Good</option>
+                    <option value="neutral">Neutral</option>
+                    <option value="bad">Bad</option>
+                    <option value="terrible">Terrible</option>
+                </select>
+                <label for="notes">Additional notes (optional):</label>
+                <input type="text" id="notes" placeholder="Any thoughts or concerns?">
+                <button type="submit">Submit Check-In</button>
+            </form>
+        </section>
+        <section class="section">
+            <h2>Monitoring History</h2>
+            <div id="history">
+                <p>No check-ins yet. Start by submitting your mood above!</p>
+            </div>
+        </section>
+        <section class="section">
+            <h2>AI Intervention Suggestions</h2>
+            <div id="suggestions">
+                <p>Submit a mood check-in to receive personalized suggestions.</p>
+            </div>
+        </section>
+    </div>
+    <script>
+        const moodForm = document.getElementById('moodForm');
+        const historyDiv = document.getElementById('history');
+        const suggestionsDiv = document.getElementById('suggestions');
+        let checkIns = JSON.parse(localStorage.getItem('checkIns')) || [];
+
+        function updateHistory() {
+            if (checkIns.length === 0) {
+                historyDiv.innerHTML = '<p>No check-ins yet. Start by submitting your mood above!</p>';
+                return;
+            }
+            let html = '<ul>';
+            checkIns.forEach((checkIn, index) => {
+                html += `<li>${checkIn.date}: ${checkIn.mood} - ${checkIn.notes || 'No notes'}</li>`;
+            });
+            html += '</ul>';
+            historyDiv.innerHTML = html;
+        }
+
+        function generateSuggestions(mood) {
+            const suggestions = {
+                excellent: [
+                    "Great job maintaining your positive mood! Keep up the good habits.",
+                    "Consider sharing your positive energy with a friend or classmate.",
+                    "Take a moment to reflect on what contributed to your excellent mood today."
+                ],
+                good: [
+                    "You're doing well! Try to identify what made today good and build on it.",
+                    "Consider a short walk or some light exercise to enhance your mood.",
+                    "Practice gratitude by noting three things you're thankful for."
+                ],
+                neutral: [
+                    "It's okay to have neutral days. Try engaging in a hobby you enjoy.",
+                    "Reach out to a friend or family member for a quick chat.",
+                    "Consider journaling your thoughts to gain clarity."
+                ],
+                bad: [
+                    "Remember, bad days happen. Be kind to yourself and take it easy.",
+                    "Try deep breathing exercises: inhale for 4 counts, hold for 4, exhale for 4.",
+                    "Consider talking to a trusted friend or counselor about how you're feeling.",
+                    "Engage in a small, achievable task to build momentum."
+                ],
+                terrible: [
+                    "This sounds tough. Please prioritize self-care and consider professional help if needed.",
+                    "Reach out to a mental health professional or helpline immediately.",
+                    "Try grounding techniques: name 5 things you can see, 4 you can touch, etc.",
+                    "Remember that it's okay to ask for help. You're not alone in this."
+                ]
+            };
+            return suggestions[mood] || ["Please consult with a mental health professional for personalized advice."];
+        }
+
+        function updateSuggestions(mood) {
+            const suggestionList = generateSuggestions(mood);
+            let html = '<h3>Personalized Suggestions:</h3>';
+            suggestionList.forEach(suggestion => {
+                html += `<div class="suggestion">${suggestion}</div>`;
+            });
+            suggestionsDiv.innerHTML = html;
+        }
+
+        moodForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mood = document.getElementById('mood').value;
+            const notes = document.getElementById('notes').value;
+            const date = new Date().toLocaleString();
+
+            const checkIn = { date, mood, notes };
+            checkIns.push(checkIn);
+            localStorage.setItem('checkIns', JSON.stringify(checkIns));
+
+            updateHistory();
+            updateSuggestions(mood);
+
+            // Reset form
+            moodForm.reset();
+        });
+
+        // Initialize on page load
+        updateHistory();
+    </script>
+</body>
+</html>
